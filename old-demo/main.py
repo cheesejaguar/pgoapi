@@ -10,8 +10,6 @@ import pokemon_pb2
 from gpsoauth import perform_master_login, perform_oauth
 from datetime import datetime
 from geopy.geocoders import GoogleV3
-from requests.packages.urllib3.exceptions import InsecureRequestWarning
-requests.packages.urllib3.disable_warnings(InsecureRequestWarning)
 
 API_URL = 'https://pgorelease.nianticlabs.com/plfe/rpc'
 LOGIN_URL = 'https://sso.pokemon.com/sso/login?service=https%3A%2F%2Fsso.pokemon.com%2Fsso%2Foauth2.0%2FcallbackAuthorize'
@@ -21,7 +19,6 @@ CONFIG = "config.json"
 
 SESSION = requests.session()
 SESSION.headers.update({'User-Agent': 'Niantic App'})
-SESSION.verify = False
 
 DEBUG = True
 COORDS_LATITUDE = 0
@@ -75,7 +72,7 @@ def api_req(service, api_endpoint, access_token, req):
         p_req.auth.token.unknown13 = 59
         protobuf = p_req.SerializeToString()
 
-        r = SESSION.post(api_endpoint, data=protobuf, verify=False)
+        r = SESSION.post(api_endpoint, data=protobuf)
 
         p_ret = pokemon_pb2.ResponseEnvelop()
         p_ret.ParseFromString(r.content)
